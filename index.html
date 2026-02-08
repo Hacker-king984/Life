@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>القرآن الكريم</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:'Amiri', serif;
+  background:#fdf6e3;
+  direction:rtl;
+}
+header{
+  position:sticky;
+  top:0;
+  background:#fff;
+  padding:15px;
+  text-align:center;
+  font-size:28px;
+  border-bottom:1px solid #ddd;
+}
+.list, .ayahs{
+  padding:15px;
+}
+.item{
+  padding:12px;
+  border-bottom:1px solid #ccc;
+  cursor:pointer;
+  font-size:22px;
+}
+.item:hover{
+  background:#f0e6c8;
+}
+.ayah{
+  font-size:24px;
+  line-height:2;
+  margin-bottom:10px;
+}
+.loading{
+  text-align:center;
+  font-size:22px;
+  padding:40px;
+}
+button{
+  margin:10px;
+  padding:10px 15px;
+  font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<header id="title">بسم الله الرحمن الرحيم</header>
+
+<div id="content" class="list">
+  <div class="loading">قرآن لوڈ ہو رہا ہے…</div>
+</div>
+
+<script>
+const API = "https://quranapi.pages.dev/api";
+const content = document.getElementById("content");
+const title = document.getElementById("title");
+
+// Load Surah list
+fetch(API + "/surah")
+.then(res => res.json())
+.then(data => {
+  content.innerHTML = "";
+  data.forEach(surah => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.textContent = surah.id + ". " + surah.name;
+    div.onclick = () => loadSurah(surah.id, surah.name);
+    content.appendChild(div);
+  });
+})
+.catch(()=>{
+  content.innerHTML="<div class='loading'>Surah load nahi ho saki</div>";
+});
+
+// Load Surah ayahs
+function loadSurah(id, name){
+  title.textContent = name;
+  content.innerHTML="<div class='loading'>سورۃ لوڈ ہو رہی ہے…</div>";
+
+  fetch(API + "/surah/" + id)
+  .then(res => res.json())
+  .then(data => {
+    content.innerHTML="";
+    data.verses.forEach((a,i)=>{
+      const div=document.createElement("div");
+      div.className="ayah";
+      div.textContent = a.text;
+      content.appendChild(div);
+    });
+
+    const back=document.createElement("button");
+    back.textContent="← واپس";
+    back.onclick=()=>location.reload();
+    content.prepend(back);
+  })
+  .catch(()=>{
+    content.innerHTML="<div class='loading'>سورۃ لوڈ نہیں ہو سکی</div>";
+  });
+}
+</script>
+
+</body>
+  </html>
